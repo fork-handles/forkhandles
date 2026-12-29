@@ -29,6 +29,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
+import java.io.StringWriter
 
 abstract class RopeContract {
 
@@ -49,6 +50,15 @@ abstract class RopeContract {
         expectThat(sub.substring(0, 2)).isEqualTo("23")
         expectThat(sub.substring(0, 0)).isEqualTo("")
         expectThat(sub.substring(7, 10)).isEqualTo("902")
+    }
+
+    @Test
+    fun `write a range starting inside the rope`() {
+        val rope = make("abcdef")
+        val writer = StringWriter()
+        rope.write(writer, 2, 3)
+        rope.write(writer, rope.length, 0)
+        expectThat(writer.toString()).isEqualTo("cde")
     }
 
     @Test
