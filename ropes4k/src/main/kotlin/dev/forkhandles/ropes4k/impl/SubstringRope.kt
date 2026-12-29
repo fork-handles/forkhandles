@@ -7,6 +7,7 @@ package dev.forkhandles.ropes4k.impl
 
 import java.io.IOException
 import java.io.Writer
+import java.util.Objects
 
 /**
  * Represents a lazily-evaluated substring of another rope. For performance
@@ -15,15 +16,13 @@ import java.io.Writer
 internal class SubstringRope(val rope: FlatRope, val offset: Int, override val length: Int) : AbstractRope() {
 
     init {
-        if (length < 0 || offset < 0 || offset + length > rope.length) throw IndexOutOfBoundsException("Invalid substring offset (" + offset + ") and length (" + length + ") for underlying rope with length " + rope.length)
+        Objects.checkFromIndexSize(offset, length, rope.length)
     }
 
     override val depth = rope.depth
 
     override fun get(index: Int): Char {
-        if (index >= length) throw IndexOutOfBoundsException("Rope index out of range: $index")
-
-        return rope[offset + index]
+        return rope[offset + Objects.checkIndex(index, length)]
     }
 
     override fun iterator(start: Int): Iterator<Char> {
@@ -37,6 +36,7 @@ internal class SubstringRope(val rope: FlatRope, val offset: Int, override val l
             }
 
             override fun next(): Char {
+                if (!hasNext()) throw NoSuchElementException()
                 ++position
                 return u.next()
             }
@@ -58,6 +58,7 @@ internal class SubstringRope(val rope: FlatRope, val offset: Int, override val l
             }
 
             override fun next(): Char {
+                if (!hasNext()) throw NoSuchElementException()
                 --position
                 return u.next()
             }
@@ -65,6 +66,7 @@ internal class SubstringRope(val rope: FlatRope, val offset: Int, override val l
     }
 
     override fun subSequence(startIndex: Int, endIndex: Int): InternalRope {
+        Objects.checkFromToIndex(startIndex, endIndex, length)
         if (startIndex == 0 && endIndex == length) return this
         return SubstringRope(rope, offset + startIndex, endIndex - startIndex)
     }
@@ -80,6 +82,7 @@ internal class SubstringRope(val rope: FlatRope, val offset: Int, override val l
 
     @Throws(IOException::class)
     override fun write(out: Writer, offset: Int, length: Int) {
+        Objects.checkFromIndexSize(offset, length, this.length)
         rope.write(out, this.offset + offset, length)
     }
 }

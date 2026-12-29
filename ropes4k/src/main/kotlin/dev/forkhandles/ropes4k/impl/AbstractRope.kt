@@ -115,6 +115,8 @@ internal abstract class AbstractRope : InternalRope {
     }
 
     override fun endsWith(suffix: CharSequence, offset: Int): Boolean {
+        if (offset < 0 || offset > length) throw IndexOutOfBoundsException("Rope offset out of range: $offset")
+        if (suffix.length > length - offset) return false
         return startsWith(suffix, length - suffix.length - offset)
     }
 

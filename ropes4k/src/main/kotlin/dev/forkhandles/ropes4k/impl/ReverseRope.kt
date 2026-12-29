@@ -72,7 +72,9 @@ internal class ReverseRope(private val rope: InternalRope) : AbstractRope() {
 
     @Throws(IOException::class)
     override fun write(out: Writer, offset: Int, length: Int) {
-        if (offset < 0 || offset + length > length) throw IndexOutOfBoundsException("Rope index out of bounds:" + (if (offset < 0) offset else offset + length))
+        if (offset < 0 || length < 0 || offset > this.length - length) {
+            throw IndexOutOfBoundsException("Invalid offset $offset and length $length for rope of length ${this.length}")
+        }
         for (j in offset until offset + length) out.write(get(j).code)
     }
 }
