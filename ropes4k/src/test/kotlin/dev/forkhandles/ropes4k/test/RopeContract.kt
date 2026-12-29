@@ -471,6 +471,15 @@ abstract class RopeContract {
 
 
     @Test
+    fun `a suffix longer than the available range does not match`() {
+        val rope = make("abc")
+        expectThat(rope.endsWith("abcd")).isEqualTo(false)
+        expectThat(rope.endsWith("abc", 1)).isEqualTo(false)
+        expectThat(rope.endsWith("ab", 1)).isEqualTo(true)
+        expectThat(rope.endsWith("", rope.length)).isEqualTo(true)
+    }
+
+    @Test
     fun testStartsEndsWith() {
         val r = make("Hello sir, how do you do?")
         expectThat(r).startsWith("")
